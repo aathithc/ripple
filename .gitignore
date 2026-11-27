@@ -1,0 +1,17 @@
+# Raw and processed data are never committed (too large; downloadable from BTS)
+/data/
+*.zip
+*.parquet
+*.duckdb
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.part
