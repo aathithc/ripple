@@ -80,7 +80,8 @@ def chain_to(day, prep, pred, T, airport_idx):
         chain.append({"carrier": day["carriers"][day["c"][i]], "flight": day["f"][i], "tail": day["t"][i],
                       "from": day["airports"][day["o"][i]], "to": day["airports"][day["d"][i]],
                       "schedDepEt": day["dep"][i], "actualDep": day["dd"][i],
-                      "predDep": None if known else round(pred.get(i, 0.0), 1), "known": known})
+                      "predDep": None if known else round(pred.get(i, 0.0), 1), "known": known,
+                      "waiting": (not known) and day["dep"][i] < T})
         if known:
             break
         i = prep["prev"][i]
@@ -93,8 +94,9 @@ def main() -> None:
     ap.add_argument("--cutoff", type=int, default=11, help="hour ET")
     a = ap.parse_args()
     sel = pd.read_csv(RESULTS / "accuracy_model_selection.csv")
-    combine = {"ours_add": "add", "ours_max": "max", "cascade_only": "none"}[
-        sel[~sel.column.str.startswith("fleurquin")].sort_values("mae_train").column.iloc[0]]
+    best = sel[~sel.column.str.startswith("fleurquin")].sort_values("mae_train").iloc[0]
+    combine, local_k = str(best["combine"]), float(best["local_k"])
+    print(f"our model as selected on 2023 in 7a: combine={combine}, local_k={local_k}")
     T = a.cutoff * 60
     days = pick_days(a.n_days)
     days.to_csv(RESULTS / "replay_days.csv", index=False)
@@ -108,7 +110,7 @@ def main() -> None:
         save_day(day, APP_DATA / "days" / f"{ds}.json")
         prep = prepare(day)
         preds = {"cascade_only": forecast(day, prep, T, END, "ours", combine="none"),
-                 "ours": forecast(day, prep, T, END, "ours", combine=combine)}
+                 "ours": forecast(day, prep, T, END, "ours", combine=combine, local_k=local_k)}
         actual, _ = airport_targets(day, T, END, min_flights=MIN_DEPS)
         act_late = {k for k, v in actual.items() if v >= LATE}
         m1, m3, sysd = airport_state(day, T)
@@ -130,7 +132,7 @@ def main() -> None:
                 hourly.setdefault(day["airports"][k], {})[h] = [round(v, 1), None if k not in prd_h else round(prd_h[k], 1)]
         traces = {day["airports"][k]: chain_to(day, prep, preds["ours"], T, k)
                   for k in actual if k in pred_sets["ours"] or k in act_late}
-        payload = {"date": ds, "cutoffEt": T, "late": LATE, "combine": combine,
+        payload = {"date": ds, "cutoffEt": T, "late": LATE, "combine": combine, "localK": local_k,
                    "hourly": hourly, "traces": traces,
                    "actualLate": sorted(day["airports"][k] for k in act_late),
                    "predLate": {m: sorted(day["airports"][k] for k in pred_sets[m]) for m in MODELS},

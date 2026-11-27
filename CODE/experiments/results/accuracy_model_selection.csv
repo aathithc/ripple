@@ -1,9 +1,15 @@
-setting,column,mae_train,train_days
-ours combine=add,ours_add,13.688,24
-ours combine=max,ours_max,14.017,24
-ours combine=none,cascade_only,14.162,24
-fleurquin alpha=0.0 combine=add,fleurquin_0.0,13.538,24
-fleurquin alpha=0.01 combine=add,fleurquin_0.01,13.683,24
-fleurquin alpha=0.03 combine=add,fleurquin_0.03,14.631,24
-fleurquin alpha=0.1 combine=add,fleurquin_0.1,21.66,24
-fleurquin alpha=0.3 combine=add,fleurquin_0.3,51.347,24
+setting,column,combine,local_k,mae_train,train_days
+ours combine=add local_k=0,ours_add_k0,add,0,13.688,24
+ours combine=add local_k=3,ours_add_k3,add,3,12.595,24
+ours combine=add local_k=10,ours_add_k10,add,10,12.227,24
+ours combine=add local_k=30,ours_add_k30,add,30,12.156,24
+ours combine=max local_k=0,ours_max_k0,max,0,14.017,24
+ours combine=max local_k=3,ours_max_k3,max,3,12.999,24
+ours combine=max local_k=10,ours_max_k10,max,10,12.659,24
+ours combine=max local_k=30,ours_max_k30,max,30,12.6,24
+ours combine=none local_k=0,cascade_only,none,0,14.162,24
+fleurquin alpha=0.0 combine=add local_k=30,fleurquin_0.0,add,30,12.024,24
+fleurquin alpha=0.01 combine=add local_k=30,fleurquin_0.01,add,30,12.112,24
+fleurquin alpha=0.03 combine=add local_k=30,fleurquin_0.03,add,30,12.877,24
+fleurquin alpha=0.1 combine=add local_k=30,fleurquin_0.1,add,30,19.311,24
+fleurquin alpha=0.3 combine=add local_k=30,fleurquin_0.3,add,30,48.123,24

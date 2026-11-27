@@ -41,7 +41,9 @@ from forecast import airport_state, airport_targets, forecast, prepare  # noqa: 
 T_LIST = [9 * 60, 12 * 60, 15 * 60, 18 * 60]
 HORIZONS = [1, 3, 6]
 ALPHAS = [0.0, 0.01, 0.03, 0.1, 0.3]
-OURS_VARIANTS = {"ours_add": "add", "ours_max": "max", "cascade_only": "none"}
+# Our model's variants (combine rule, local shrinkage k); one is selected on 2023.
+OURS_VARIANTS = {f"ours_{cb}_k{k}": (cb, k) for cb in ("add", "max") for k in (0, 3, 10, 30)}
+OURS_VARIANTS["cascade_only"] = ("none", 0)
 MODELS = ["persistence", "regression", "fleurquin", "ours", "regression_plus_cascade"]
 LABELS = {"persistence": "Persistence", "regression": "Regression (R&B-style)",
           "fleurquin": "Fleurquin-style sim.", "ours": "Ripple cascade (selected variant)",
@@ -70,8 +72,8 @@ def rows_for_day(args):
     rows = []
     for T in T_LIST:
         m1, m3, sysd = airport_state(day, T)
-        preds = {col: forecast(day, prep, T, T + 360, mdl, alpha=al, seed=T, combine=cb)
-                 for col, (mdl, al, cb) in specs.items()}
+        preds = {col: forecast(day, prep, T, T + 360, mdl, alpha=al, seed=T, combine=cb, local_k=k)
+                 for col, (mdl, al, cb, k) in specs.items()}
         for h in HORIZONS:
             s, e = T + 60 * (h - 1), T + 60 * h
             actual, cnt = airport_targets(day, s, e)
@@ -131,13 +133,14 @@ def main() -> None:
     #    (a) which way to combine carried and local delay for our model,
     #    (b) Fleurquin's alpha, using the same local treatment as (a).
     tune_days = train_days[:: max(1, a.days_per_month // 2)]
-    tune = run(tune_days, {k: ("ours", 0.0, cb) for k, cb in OURS_VARIANTS.items()}, a.workers)
-    sel = pd.DataFrame([{"setting": "ours combine=" + cb, "column": k,
-                         "mae_train": (tune[k] - tune.actual).abs().mean()} for k, cb in OURS_VARIANTS.items()])
+    tune = run(tune_days, {c: ("ours", 0.0, cb, k) for c, (cb, k) in OURS_VARIANTS.items()}, a.workers)
+    sel = pd.DataFrame([{"setting": f"ours combine={cb} local_k={k}", "column": c, "combine": cb, "local_k": k,
+                         "mae_train": (tune[c] - tune.actual).abs().mean()} for c, (cb, k) in OURS_VARIANTS.items()])
     best_var = sel.sort_values("mae_train").column.iloc[0]
-    combine = OURS_VARIANTS[best_var]
-    ftune = run(tune_days, {f"fleurquin_{al}": ("fleurquin", al, combine) for al in ALPHAS}, a.workers)
-    sel = pd.concat([sel, pd.DataFrame([{"setting": f"fleurquin alpha={al} combine={combine}", "column": f"fleurquin_{al}",
+    combine, local_k = OURS_VARIANTS[best_var]
+    ftune = run(tune_days, {f"fleurquin_{al}": ("fleurquin", al, combine, local_k) for al in ALPHAS}, a.workers)
+    sel = pd.concat([sel, pd.DataFrame([{"setting": f"fleurquin alpha={al} combine={combine} local_k={local_k}",
+                                         "column": f"fleurquin_{al}", "combine": combine, "local_k": local_k,
                                          "mae_train": (ftune[f"fleurquin_{al}"] - ftune.actual).abs().mean()}
                                         for al in ALPHAS])], ignore_index=True)
     best_alpha = float(sel[sel.column.str.startswith("fleurquin")].sort_values("mae_train")
@@ -146,15 +149,15 @@ def main() -> None:
     sel["train_days"] = len(tune_days)
     sel.to_csv(RESULTS / "accuracy_model_selection.csv", index=False)
     print(sel.to_string(index=False))
-    print(f"selected: ours = {best_var} (combine={combine}); Fleurquin alpha = {best_alpha} "
+    print(f"selected: ours = {best_var} (combine={combine}, local_k={local_k}); Fleurquin alpha = {best_alpha} "
           f"({time.time() - t0:.0f} s)")
 
     # 2) training rows for the regression models (features + cascade forecasts).
-    train = add_static(run(train_days, {k: ("ours", 0.0, cb) for k, cb in OURS_VARIANTS.items()},
+    train = add_static(run(train_days, {c: ("ours", 0.0, cb, k) for c, (cb, k) in OURS_VARIANTS.items()},
                            a.workers))
     # 3) test rows with every model.
-    specs = {k: ("ours", 0.0, cb) for k, cb in OURS_VARIANTS.items()}
-    specs["fleurquin"] = ("fleurquin", best_alpha, combine)
+    specs = {c: ("ours", 0.0, cb, k) for c, (cb, k) in OURS_VARIANTS.items()}
+    specs["fleurquin"] = ("fleurquin", best_alpha, combine, local_k)
     test = add_static(run(test_days, specs, a.workers))
     test["ours"] = test[best_var]
     print(f"train rows {len(train):,}, test rows {len(test):,} ({time.time() - t0:.0f} s)")

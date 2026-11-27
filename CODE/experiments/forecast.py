@@ -57,12 +57,15 @@ def known_state(day: dict, T: int):
     return departed, landed
 
 
-def local_component(day, prep, T, departed, landed, use_weights=True, combine="add"):
+def local_component(day, prep, T, departed, landed, use_weights=True, combine="add", k=0.0):
     """Per-airport local (non-aircraft) delay level from departures in the last hour.
     combine="add": mean of (actual delay - carry explained by the inbound aircraft).
     combine="max": mean actual delay of departures whose aircraft was ready
     (carry == 0), i.e. delay that was purely local; falls back to the "add"
-    estimate when an airport had fewer than 3 such departures."""
+    estimate when an airport had fewer than 3 such departures.
+    k: shrinkage pseudo-count - each airport's estimate is pulled toward the
+    network-wide level as if k extra departures at that level had been seen,
+    so one very late flight at a small airport cannot set its local level."""
     dep, dd, ad, buf = day["dep"], day["dd"], day["ad"], day["buf"]
     p, b, r = day["p"], day["b"], day["r"]
     sums, cnts, rs, rc = {}, {}, {}, {}
@@ -83,12 +86,13 @@ def local_component(day, prep, T, departed, landed, use_weights=True, combine="a
             rc[a] = rc.get(a, 0) + 1
     if combine == "max":
         glob = sum(rs.values()) / max(1, sum(rc.values()))
-        return {a: (rs[a] / rc[a] if rc.get(a, 0) >= 3 else sums[a] / cnts[a]) for a in sums}, glob
+        return {a: ((rs[a] + k * glob) / (rc[a] + k) if rc.get(a, 0) >= 3
+                    else (sums[a] + k * glob) / (cnts[a] + k)) for a in sums}, glob
     glob = sum(sums.values()) / max(1, sum(cnts.values()))
-    return {a: sums[a] / cnts[a] for a in sums}, glob
+    return {a: (sums[a] + k * glob) / (cnts[a] + k) for a in sums}, glob
 
 
-def forecast(day, prep, T, horizon_end, model="ours", alpha=0.0, seed=0, combine="add"):
+def forecast(day, prep, T, horizon_end, model="ours", alpha=0.0, seed=0, combine="add", local_k=0.0):
     """combine: "add" | "max" | "none" (no local term; model "cascade" == ours with "none")."""
     if model == "cascade":
         model, combine = "ours", "none"
@@ -97,7 +101,7 @@ def forecast(day, prep, T, horizon_end, model="ours", alpha=0.0, seed=0, combine
     departed, landed = known_state(day, T)
     full = model == "fleurquin"
     local, glob = ({}, 0.0) if combine == "none" else local_component(
-        day, prep, T, departed, landed, use_weights=not full, combine=combine)
+        day, prep, T, departed, landed, use_weights=not full, combine=combine, k=local_k)
     dep, arr, dd, ad, buf = day["dep"], day["arr"], day["dd"], day["ad"], day["buf"]
     p, b, r, o = day["p"], day["b"], day["r"], day["o"]
     prev = prep["prev"]

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ripple — delay contagion in the U.S. air network</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/d3.v7.min.js"></script>
+  <script src="lib/topojson-client.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Ripple</h1>
+      <p>How flight delays spread through the U.S. air network — learned from 13.7M flights (BTS, 2023–2024)</p>
+    </div>
+    <nav role="tablist">
+      <button role="tab" id="tab-whatif" aria-selected="true">What-if simulator</button>
+      <button role="tab" id="tab-replay" aria-selected="false">Replay vs. prediction</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="maps">
+      <div id="map-whatif" class="map-wrap"></div>
+      <div id="map-replay" class="map-wrap two" hidden>
+        <figure><figcaption>What actually happened</figcaption><div id="map-actual"></div></figure>
+        <figure><figcaption id="pred-caption">Model prediction</figcaption><div id="map-pred"></div></figure>
+      </div>
+      <div id="timebar">
+        <button id="play" aria-label="Play">▶</button>
+        <input id="clock" type="range" min="0" max="1440" step="1" value="0" aria-label="Time">
+        <output id="clock-label">--:-- ET</output>
+      </div>
+      <div id="legend"></div>
+    </section>
+
+    <aside id="panel-whatif">
+      <h2>Inject a delay</h2>
+      <p class="hint">Pick an airport (or click one on the map), how late its departures are, and when. The cascade follows each delayed aircraft through its real schedule for the rest of the day.</p>
+      <label>Schedule <select id="season"></select></label>
+      <label>Airport <select id="airport"></select></label>
+      <label>Delay <output id="delay-out"></output>
+        <input id="delay" type="range" min="15" max="240" step="15" value="90"></label>
+      <label>Starting at (airport local time) <output id="start-out"></output>
+        <input id="start" type="range" min="0" max="23" step="1" value="8"></label>
+      <label>For departures during
+        <select id="window">
+          <option value="30">30 minutes</option>
+          <option value="60" selected>1 hour</option>
+          <option value="120">2 hours</option>
+          <option value="180">3 hours</option>
+        </select></label>
+
+      <div class="tiles" id="tiles"></div>
+
+      <h3>Where the delay goes</h3>
+      <p class="hint">Airports where a cascaded arrival is ≥ 15 min late. Click one to trace the flights that carried the delay there.</p>
+      <table class="list" id="late-list"></table>
+
+      <h3 id="trace-title">Trace</h3>
+      <ol id="trace" class="trace"><li class="hint">Click a late airport.</li></ol>
+
+      <h3>Most contagious airports</h3>
+      <p class="hint" id="rank-hint"></p>
+      <table class="list" id="rank-list"></table>
+    </aside>
+
+    <aside id="panel-replay" hidden>
+      <h2>Replay a disruption day</h2>
+      <p class="hint">The eight worst distinct days of 2024 (held out from training). The model sees only what was known by <b id="cutoff-label">11:00 ET</b> and predicts the rest of the day. Circles are colored by the airport's mean departure delay in the selected hour.</p>
+      <label>Day <select id="replay-day"></select></label>
+      <h3>Which airports end up late (after the cutoff)?</h3>
+      <table class="list metrics" id="replay-metrics"></table>
+      <p class="hint">Late = mean departure delay ≥ 15 min over the rest of the day (airports with ≥ 10 departures).</p>
+      <h3 id="replay-ap-title">Airport detail</h3>
+      <div id="replay-chart"><p class="hint">Click an airport on either map.</p></div>
+      <h3>Why the model expects delay there</h3>
+      <ol id="replay-trace" class="trace"></ol>
+    </aside>
+  </main>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
