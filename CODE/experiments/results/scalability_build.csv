@@ -1,0 +1,7 @@
+months,flights,rotations_s,graph_s,total_s,machine
+2023-01..2023-01,527197,0.3,0.08,0.38,arm64 Darwin 10 cores
+2023-01..2023-02,1019944,0.46,0.1,0.56,arm64 Darwin 10 cores
+2023-01..2023-03,1591477,0.61,0.17,0.78,arm64 Darwin 10 cores
+2023-01..2023-06,3279959,1.19,0.34,1.53,arm64 Darwin 10 cores
+2023-01..2023-12,6743403,2.16,0.53,2.69,arm64 Darwin 10 cores
+2023-01..2024-12,13708650,5.27,1.01,6.29,arm64 Darwin 10 cores
