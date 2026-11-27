@@ -1,0 +1,5 @@
+Third-party files vendored so the app works offline (unmodified):
+- d3.v7.min.js            D3 v7.9.0, https://d3js.org, ISC License, (c) Mike Bostock
+- topojson-client.min.js  topojson-client v3.1.0, https://github.com/topojson/topojson-client, ISC License, (c) Mike Bostock
+- states-albers-10m.json  us-atlas v3.0.1, https://github.com/topojson/us-atlas, ISC License, (c) Mike Bostock;
+                          derived from U.S. Census Bureau cartographic boundary files (public domain)
