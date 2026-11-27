@@ -255,3 +255,24 @@ target.
 - The learned `p` is close to 1 by construction: once carry is at least 15 min, the next leg
   is mechanically late. The informative parts are the buffers, `rec` and `beta`.
 - What-if uses one representative schedule per season, not every day's schedule.
+
+## Alignment with the proposal (checked against team253_project_proposal.pdf and team253SlideDeck.pdf)
+| Proposal item | Status |
+|---|---|
+| Data-driven propagation graph from tail numbers, by route/airport/hour (+ season) | Done (Sec. 2–3) |
+| Time-aware cascade passing delay minutes (extends Kempe et al. [10]) | Done (Sec. 5) |
+| Contagion ranking by hour and season | Done (Sec. 4) |
+| What-if simulator on an edge-bundled map | Done (app) |
+| Replay vs. prediction of a real disruption day | Done (app + 7b) |
+| Explainable spread (chain of flights) | Done (app) |
+| Accuracy 1/3/6 h vs. persistence, regression after [6], simulation after [3] | Done (7a) |
+| Replay of 5–10 disruption days, precision/recall | Done, 8 days (7b) |
+| Scalability: build time vs. flights; < 1 s per scenario | Done (7c) |
+| Usability study with 8–10 classmates | **Dropped** by team decision (Nov 2026); time moved to 7a/7b. Stated in report Sec. 6 |
+| Risk: missing/reused tails break chains, so drop and report | Done (data_quality.csv) |
+| Risk: no crew/passenger data, so compare to [3] | Done (Fleurquin-style baseline; best α = 0) |
+| Risk: slow rendering, so fall back to hub-level aggregation | Not needed (precomputed bundling) |
+| Kafle & Zou [4] as ground truth for propagated delay | Replaced by the airlines' reported LateAircraftDelay (corr 0.84) |
+
+Report and poster citations use the proposal's numbering [1]–[13] (plus [14] D3, data and news sources).
+Author spelling follows the proposal ("Chandrasekaran"); the slide deck spells it "Chandrasekheran". Confirm.

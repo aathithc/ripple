@@ -101,7 +101,7 @@
   <section>
     <h2>Method</h2>
     <h3>1 · Rotations and buffers</h3>
-    <p>Order each aircraft's legs by scheduled UTC departure; for every turnaround:</p>
+    <p>Following [1], order each aircraft's legs by scheduled UTC departure; for every turnaround:</p>
     <div class="eq">buffer = scheduled gap − minimum turn time<br>carry = max(0, inbound arrival delay − buffer)</div>
     <p>Minimum turn time = 5th percentile of actual turns per airline × airport (2023; median 36 min).</p>
     <img src="../../CODE/experiments/results/carry_validation.png" alt="">
@@ -111,7 +111,7 @@
     en-route recovery <i>rec</i>, and <i>w60</i>, the share of an extra 60-min delay that reaches B's next
     departure. Sparse edges shrunk toward parents (empirical Bayes). <b>172,267</b> edges, 350 airports.</p>
     <h3>3 · Time-aware minute cascade</h3>
-    <p>Extends the independent cascade [1]: seeds = departures from the shocked airport in a time window; along each
+    <p>Extends the independent cascade [10]: seeds = departures from the shocked airport in a time window; along each
     aircraft's real rotation,</p>
     <div class="eq">next delay = β · max(0, arrival delay − buffer) &nbsp;w.p. <i>p</i></div>
     <p>200 Monte Carlo runs → when each airport becomes late, its delay-minutes, P(late), and the exact chain of flights.</p>
@@ -126,7 +126,7 @@
     <h2>Interactive app (D3.js)</h2>
     <img src="figures/app_whatif.png" alt="">
     <p class="cap"><b>What-if:</b> all 81 ATL departures 08:00–09:00 delayed 90 min (summer schedule). The cascade
-    animates over edge-bundled routes [3]; 86 other airports get an arrival ≥15 min late. Dashed: the aircraft chain
+    animates over edge-bundled routes [11]; 86 other airports get an arrival ≥15 min late. Dashed: the aircraft chain
     that carried the delay to DEN.</p>
     <img src="figures/app_replay.png" alt="" style="margin-top:14px">
     <p class="cap"><b>Replay vs. prediction:</b> a 2024 disruption day as observed (top) and as predicted from
@@ -150,8 +150,8 @@
       <thead><tr><th>Model</th><th>1 h</th><th>3 h</th><th>6 h</th></tr></thead>
       <tbody>
         <tr><td>Persistence</td><td>13.20</td><td>14.85</td><td>16.73</td></tr>
-        <tr><td>Regression (after [5])</td><td>11.09</td><td>11.95</td><td>13.38</td></tr>
-        <tr><td>Fleurquin-style simulation [4]</td><td>9.59</td><td>11.64</td><td>14.26</td></tr>
+        <tr><td>Regression (after [6])</td><td>11.09</td><td>11.95</td><td>13.38</td></tr>
+        <tr><td>Fleurquin-style simulation [3]</td><td>9.59</td><td>11.64</td><td>14.26</td></tr>
         <tr><td>Ripple cascade + local</td><td>9.64</td><td>11.75</td><td>14.46</td></tr>
         <tr class="best"><td>Regression + Ripple features</td><td>8.73</td><td>10.69</td><td>12.94</td></tr>
       </tbody>
@@ -182,11 +182,13 @@
       <div class="stat"><b>3.5×</b><span>more late airports found than persistence on disruption days</span></div>
     </div>
     <p style="margin-top:14px"><b>Limitations:</b> only aircraft rotations carry delay; cancellations are removed; one
-    representative schedule per season for what-if.</p>
+    representative schedule per season for what-if. <b>Change from proposal:</b> the user study was dropped; that time
+    went into the accuracy and replay experiments.</p>
     <div class="todo">[TEAM: check poster size/format against the course rubric; add any required items]</div>
-    <p class="refs" style="margin-top:12px">[1] Kempe, Kleinberg, Tardos, KDD 2003. [2] Bostock, Ogievetsky, Heer, IEEE TVCG 2011.
-    [3] Holten, van Wijk, CGF 2009. [4] Fleurquin, Ramasco, Eguíluz, Sci. Rep. 2013. [5] Rebollo, Balakrishnan,
-    Transp. Res. C 2014. Data: BTS, OpenFlights, OurAirports.</p>
+    <p class="refs" style="margin-top:12px">[1] AhmadBeygi et al., J. Air Transp. Mgmt. 2008. [3] Fleurquin, Ramasco, Eguíluz, Sci. Rep. 2013.
+    [6] Rebollo, Balakrishnan, Transp. Res. C 2014. [10] Kempe, Kleinberg, Tardos, KDD 2003.
+    [11] Holten, van Wijk, CGF 2009. [14] Bostock et al., IEEE TVCG 2011. Numbering as in our proposal and report.
+    Data: BTS, OpenFlights, OurAirports.</p>
   </section>
 </div>
 </div>

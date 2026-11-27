@@ -72,23 +72,40 @@ real disruption days, on held-out data.</li>
 </ol>
 
 <h2>3 Literature Survey</h2>
-<p><b>Influence cascades.</b> Kempe, Kleinberg and Tardos [1] formalized the independent cascade (IC) model, in
-which each newly active node gets one chance to activate each neighbor with an edge probability. IC is binary
-and untimed; flight delay is neither. We keep IC's per-edge independent activation but pass a number of minutes,
-attenuated by the scheduled buffer, and only along time-feasible aircraft connections.</p>
-<p><b>Delay propagation in air networks.</b> Fleurquin, Ramasco and Egu&iacute;luz [2] simulate the U.S.
-network with aircraft rotations, passenger and crew connections, and airport capacity, and show how initial
-delays grow into system-wide congestion clusters. Their model is calibrated to aggregate behavior, its connection
-parameters are not observed per flight, and its simulations are not built for interactive use. We use a
-simplified version of their simulation as a baseline (Sec. 5.3).</p>
-<p><b>Delay prediction.</b> Rebollo and Balakrishnan [3] predict delays 2–24 hours ahead with random forests on
-"network delay state" features summarizing delays across the network. Such statistical models forecast well but
-do not explain <i>which flights</i> carry delay. We use a regression baseline in their style, and also test whether
-our cascade forecasts add information to it.</p>
-<p><b>Visualization.</b> Force-directed edge bundling [4] reduces clutter in node-link maps by attracting
-compatible edges; we precompute it for ~2,200 routes. The app is built with D3 [5].</p>
-<p><b>Gap.</b> No prior tool we know of combines a data-driven, per-connection propagation model learned from tail
-numbers with an interactive simulator that explains each cascade flight by flight.</p>
+<p>Propagation is studied with offline analyst models and prediction with black-box models; neither lets a person
+explore "what if" questions visually.</p>
+<p><b>Measuring propagation.</b> AhmadBeygi et al. [1] follow each aircraft through its daily schedule
+("propagation trees") and show that thin buffers between legs let one late flight delay many later ones. We reuse
+this core idea, rebuilding rotations from BTS tail numbers for every reporting airline; their analysis covers a few
+airlines and has no interactive output. Kafle and Zou [4] separate each flight's delay into initial and propagated
+parts with an analytical-econometric model; it is estimated offline and ignores spatial spread. We instead validate
+our propagated delay against the airlines' own reported <code>LateAircraftDelay</code>. Wu and Law [5] model
+aircraft, crew and passenger connections with a Bayesian network and find that propagation varies strongly between
+flights, which motivates our edge-specific weights; their model is fit to one airline and too slow to rerun
+interactively.</p>
+<p><b>Network-level spread.</b> Pyrgiotis et al. [2] couple a queuing model of 34 U.S. airports with a propagation
+model and show that hub congestion spreads system-wide, supporting an airport-level network; it relies on queuing
+assumptions and simulated schedules rather than observed flights. Fleurquin et al. [3] simulate delay spread over
+the U.S. network with rotations, crew and passenger links and find outbreak-like congested clusters. It is the
+closest work to ours and our main simulation baseline (Sec. 5.3), but it is calibrated on a short window and has no
+user-facing tool.</p>
+<p><b>Delay prediction.</b> Rebollo and Balakrishnan [6] show that network-wide delay states improve prediction;
+we use a regression in their style as a baseline, though it outputs values without the paths delay took. Belcastro
+et al. [7] scale delay prediction over BTS and weather data with distributed mining, which guided our columnar data
+pipeline; it predicts single flights and ignores network effects. Sun et al. [8] and Zhu et al. [9] predict airport
+delays with spatio-temporal graph neural networks, [9] adding a self-corrective causal-inference module. We borrow
+their evaluation setup (error at several look-ahead times), but both are black boxes that cannot answer user-posed
+scenarios.</p>
+<p><b>Cascades and visualization.</b> Kempe et al. [10] formalize the independent cascade (IC) model, where each
+newly active node gets one chance to activate each neighbor with some probability. IC is binary and untimed; flight
+delay is neither, so we keep per-edge independent activation but pass delay minutes, attenuated by the scheduled
+buffer, only along time-feasible aircraft connections. Holten and van Wijk [11] reduce clutter from thousands of
+U.S. airline routes with force-directed edge bundling, which we use for our map; it is static and does not encode
+time. TaxiVis [12] supports interactive queries over hundreds of millions of taxi trips, and imMens [13] keeps
+brushing interactive at scale with precomputed data tiles; both informed our choice to precompute weights and
+schedules offline, but neither simulates hypothetical events. The app is built with D3 [14].</p>
+<p><b>Gap.</b> No prior work combines an observed, data-driven propagation model learned from tail numbers with an
+interactive what-if simulator that explains each cascade flight by flight.</p>
 
 <h2>4 Proposed Method</h2>
 <h3>4.1 Intuition: why it should be better</h3>
@@ -99,8 +116,8 @@ data and learn the minimum turn time per airline and airport, so absorption diff
 shock and a 3-hour shock spread differently, as they do in reality.</li>
 <li><b>Exact explanations.</b> Because delay moves along real aircraft rotations, every late airport has a
 concrete chain of flights (carrier, flight number, tail) that the user can inspect.</li>
-<li><b>Interactive speed.</b> Weights are precomputed offline; the cascade runs in JavaScript in milliseconds,
-enabling direct manipulation rather than batch simulation.</li>
+<li><b>Interactive speed.</b> Weights are precomputed offline, as in [13]; the cascade runs in JavaScript in
+milliseconds, enabling direct manipulation rather than batch simulation.</li>
 </ul>
 
 <figure class="wide">
@@ -132,11 +149,11 @@ NetworkX); the cascade is also ported to JavaScript and runs live in the browser
 </figure>
 
 <h3>4.2 Data and aircraft rotations</h3>
-<p>We ingest the BTS Reporting Carrier On-Time Performance tables [6] for Jan 2023–Dec 2024 (13,926,960 flights)
+<p>We ingest the BTS Reporting Carrier On-Time Performance tables [15] for Jan 2023–Dec 2024 (13,926,960 flights)
 into typed Parquet files queried with DuckDB. Local clock times are converted to UTC with each airport's time zone
-(OpenFlights [7], with OurAirports [8] filling three newer airports); scheduled departure plus scheduled elapsed
-time reproduces the scheduled local arrival for all but 0.008% of flights. We keep operated flights (98.43%),
-order each tail's legs by scheduled UTC departure, and pair consecutive legs. Pairs whose next leg starts at a
+(OpenFlights [16], with OurAirports [17] filling three newer airports); scheduled departure plus scheduled elapsed
+time reproduces the scheduled local arrival for all but 0.008% of flights. Following the propagation-tree idea of
+[1], we keep operated flights (98.43%), order each tail's legs by scheduled UTC departure, and pair consecutive legs. Pairs whose next leg starts at a
 different airport (1.06%) are <i>broken chains</i>. Pairs whose next departure is scheduled before the inbound
 arrival (1.18%) turn out to be <i>aircraft swaps</i>: 97.8% of them are consistent in actual times, i.e. the
 airline gave an already-late flight a different plane, so delay did not flow along them. Both are excluded, leaving
@@ -159,7 +176,7 @@ pseudo-count of 20 (empirical Bayes). The result has 172,267 hourly edges, ~6,00
 airports, stored as NetworkX graphs and compact JSON for the browser.</p>
 
 <h3>4.4 Time-aware minute cascade</h3>
-<p>We run the cascade on a real day's schedule: for what-if scenarios, a representative 2023 Tuesday–Thursday per
+<p>This extends the independent cascade model [10] so that edges pass delay minutes. We run the cascade on a real day's schedule: for what-if scenarios, a representative 2023 Tuesday–Thursday per
 season (median flight count); for replays, the actual day. Seeds are all departures from airport <i>a</i>
 scheduled in [<i>t</i>, <i>t</i>+<i>W</i>), delayed by <i>D</i>. A flight with departure delay <i>x</i> arrives
 late by <i>y</i> = max(0, <i>x</i>+<i>rec</i>); at its destination,</p>
@@ -178,7 +195,7 @@ with weighted PageRank on the season graph.</p>
 
 <h3>4.6 Interactive visualization</h3>
 <p>The static D3 app (Fig. 2) has two views. <b>What-if</b>: choose a season schedule, click an airport, set delay,
-start time and window; the cascade animates on a map of force-directed bundled routes [4] as delayed flights
+start time and window; the cascade animates on a map of force-directed bundled routes [11] as delayed flights
 depart and dots move along their routes; airports fill on a single-hue scale when their first late arrival occurs.
 A side panel lists late airports (first late time, delay-minutes, P(late)) and, for the chosen hour, the most
 contagious airports. Clicking a late airport draws and lists the exact chain of flights. <b>Replay vs.
@@ -218,7 +235,7 @@ LateAircraftDelay, by carry bin (2023–2024).</figcaption>
 <p><b>Setup.</b> 120 random 2024 days (10 per month); forecast times 09, 12, 15, 18 ET; target = an airport's mean
 departure delay in the hour starting 1, 3 or 6 h later (airport-hours with &ge;3 departures; 107,246 forecasts).
 Only information known at the forecast time is used. <b>Models:</b> (a) persistence; (b) gradient-boosted trees on
-airport and network delay-state features after [3]; (c) a Fleurquin-style simulation [2]: full pass-through plus
+airport and network delay-state features after [6]; (c) a Fleurquin-style simulation [3]: full pass-through plus
 passenger/crew connections, each departure waiting on a random fraction &alpha; of arrivals 30–180 min earlier;
 (d) <b>Ripple</b>: the mean-field cascade for aircraft-carried delay plus an airport "local" term (recent
 unexplained delay, shrunk toward the network level); (e) the regression of (b) with Ripple's forecasts as extra
@@ -230,7 +247,7 @@ small airport's local level, which prompted the shrinkage; its strength was stil
 <thead><tr><th>Model</th><th>1 h</th><th>3 h</th><th>6 h</th></tr></thead>
 <tbody>
 <tr><td>Persistence</td><td>13.20</td><td>14.85</td><td>16.73</td></tr>
-<tr><td>Regression (after [3])</td><td>11.09</td><td>11.95</td><td>13.38</td></tr>
+<tr><td>Regression (after [6])</td><td>11.09</td><td>11.95</td><td>13.38</td></tr>
 <tr><td>Fleurquin-style simulation (&alpha;=0)</td><td>9.59</td><td>11.64</td><td>14.26</td></tr>
 <tr><td>Ripple cascade + local</td><td>9.64</td><td>11.75</td><td>14.46</td></tr>
 <tr><td>Ripple cascade only (ablation)</td><td>10.54</td><td>13.18</td><td>16.17</td></tr>
@@ -254,7 +271,7 @@ baseline by 0.86, 0.95 and 0.44 min at 1, 3 and 6 h (95% CIs [&minus;0.94, &minu
 already chosen. News reports attribute them to: the CrowdStrike software outage (07-19) and Delta's slow recovery
 from it (07-22); winter storms and arctic cold (01-15); severe storms in the South and East (01-09); holiday-weekend
 storms (12-29); Tropical Storm Debby (08-04); thunderstorms with an Atlanta ground stop (05-09); and severe
-storms in North Texas (05-28) [9–15]. Our data agrees: e.g. on 07-19, 16.5% of flights were cancelled and ATL had
+storms in North Texas (05-28) [18–24]. Our data agrees: e.g. on 07-19, 16.5% of flights were cancelled and ATL had
 the worst mean delay (149 min); on 05-28, DFW (146 min). The model sees everything before 11:00 ET and predicts
 the rest of the day; an airport is <i>late</i> if its mean departure delay afterward is &ge;15 min (airports with
 &ge;10 departures).</p>
@@ -305,6 +322,10 @@ each delay flight by flight. Learned buffers match airline-reported delay causes
 milliseconds, and on eight major 2024 disruptions Ripple identified 82% of airports that became late (vs. 23% for
 persistence) at 91% precision. As a stand-alone forecaster of airport-average delay the cascade is not better than
 strong baselines, but its forecasts measurably improve a statistical model at every horizon.</p>
+<p><b>Changes from the proposal.</b> We dropped the planned user study and spent that time on the accuracy and
+replay experiments (model selection on 2023, an ablation, a cascade-feature regression and paired bootstrap tests).
+The planned fallback to airport-level aggregation for rendering was not needed: precomputed edge bundling of
+~2,200 routes draws interactively.</p>
 <p><b>Limitations.</b> Delay moves only through aircraft rotations; crew, passenger and congestion effects enter
 only through the local term. Cancelled and diverted flights are removed, so cascades on extreme days are
 incomplete. Learned activation probabilities are close to 1 by construction; the informative parts are buffers,
@@ -318,14 +339,24 @@ policy requires one.</div>
 
 <h2>References</h2>
 <ol class="refs">
-<li>D. Kempe, J. Kleinberg, É. Tardos. Maximizing the spread of influence through a social network. <i>KDD</i>, 2003.</li>
+<li>S. AhmadBeygi, A. Cohn, Y. Guan, P. Belobaba. Analysis of the potential for delay propagation in passenger airline networks. <i>J. Air Transport Management</i> 14(5):221–236, 2008.</li>
+<li>N. Pyrgiotis, K. M. Malone, A. Odoni. Modelling delay propagation within an airport network. <i>Transportation Research Part C</i> 27:60–75, 2013.</li>
 <li>P. Fleurquin, J. J. Ramasco, V. M. Eguíluz. Systemic delay propagation in the US airport network. <i>Scientific Reports</i> 3:1159, 2013.</li>
+<li>N. Kafle, B. Zou. Modeling flight delay propagation: A new analytical-econometric approach. <i>Transportation Research Part B</i> 93:520–542, 2016.</li>
+<li>C.-L. Wu, K. Law. Modelling the delay propagation effects of multiple resource connections in an airline network using a Bayesian network model. <i>Transportation Research Part E</i> 122:62–77, 2019.</li>
 <li>J. J. Rebollo, H. Balakrishnan. Characterization and prediction of air traffic delays. <i>Transportation Research Part C</i> 44:231–241, 2014.</li>
+<li>L. Belcastro, F. Marozzo, D. Talia, P. Trunfio. Using scalable data mining for predicting flight delays. <i>ACM TIST</i> 8(1), 2016.</li>
+<li>J. Sun, T. L. E. Dijkstra, K. Aristodemou, V. S. Buzețelu, T. Falat, T. G. Hogenelst, N. Prins, B. C. Slijper. Designing recurrent and graph neural networks to predict airport and air traffic network delays. <i>ICRAT</i>, 2022.</li>
+<li>Q. Zhu, S. Chen, T. Guo, Y. Lv, W. Du. A spatio-temporal approach with self-corrective causal inference for flight delay prediction. arXiv:2407.15185, 2024.</li>
+<li>D. Kempe, J. Kleinberg, É. Tardos. Maximizing the spread of influence through a social network. <i>Proc. ACM KDD</i>, 137–146, 2003.</li>
 <li>D. Holten, J. J. van Wijk. Force-directed edge bundling for graph visualization. <i>Computer Graphics Forum</i> 28(3):983–990, 2009.</li>
+<li>N. Ferreira, J. Poco, H. T. Vo, J. Freire, C. T. Silva. Visual exploration of big spatio-temporal urban data: A study of New York City taxi trips. <i>IEEE TVCG</i> 19(12):2149–2158, 2013.</li>
+<li>Z. Liu, B. Jiang, J. Heer. imMens: Real-time visual querying of big data. <i>Computer Graphics Forum</i> 32(3):421–430, 2013.</li>
 <li>M. Bostock, V. Ogievetsky, J. Heer. D³: Data-driven documents. <i>IEEE TVCG</i> 17(12):2301–2309, 2011.</li>
-<li>Bureau of Transportation Statistics. Reporting Carrier On-Time Performance (1987–present). transtats.bts.gov.</li>
-<li>OpenFlights airport database. github.com/jpatokal/openflights. &nbsp; [8] OurAirports. ourairports.com.</li>
-<li value="9">TechCrunch, "CrowdStrike outage: how your plane, train and automobile travel may be affected," Jul 19, 2024.</li>
+<li>Bureau of Transportation Statistics. Reporting Carrier On-Time Performance (1987–present). transtats.bts.gov/Tables.asp?QO_VQ=EFD.</li>
+<li>OpenFlights airport database. github.com/jpatokal/openflights.</li>
+<li>OurAirports. ourairports.com.</li>
+<li>TechCrunch, "CrowdStrike outage: how your plane, train and automobile travel may be affected," Jul 19, 2024.</li>
 <li>NPR, "Delta cancels hundreds of flights, recovering after CrowdStrike failures," Jul 22, 2024.</li>
 <li>The Points Guy, "Monday flight cancellations" (winter weather), Jan 15, 2024.</li>
 <li>CNN Japan, severe winter storms in the eastern and southern U.S. (in Japanese), Jan 2024. cnn.co.jp/usa/35213705.html</li>
