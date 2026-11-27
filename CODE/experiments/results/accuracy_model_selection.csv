@@ -1,0 +1,9 @@
+setting,column,mae_train,train_days
+ours combine=add,ours_add,13.688,24
+ours combine=max,ours_max,14.017,24
+ours combine=none,cascade_only,14.162,24
+fleurquin alpha=0.0 combine=add,fleurquin_0.0,13.538,24
+fleurquin alpha=0.01 combine=add,fleurquin_0.01,13.683,24
+fleurquin alpha=0.03 combine=add,fleurquin_0.03,14.631,24
+fleurquin alpha=0.1 combine=add,fleurquin_0.1,21.66,24
+fleurquin alpha=0.3 combine=add,fleurquin_0.3,51.347,24

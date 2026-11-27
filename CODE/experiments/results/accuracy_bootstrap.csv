@@ -1,0 +1,7 @@
+horizon_h,model,best_baseline,mae_diff_model_minus_baseline,ci95_lo,ci95_hi,test_days
+1,ours,fleurquin,0.102,0.086,0.119,120
+1,regression_plus_cascade,fleurquin,-2.215,-2.371,-2.065,120
+3,ours,regression,1.386,1.263,1.521,120
+3,regression_plus_cascade,regression,-1.283,-1.394,-1.178,120
+6,ours,regression,2.172,1.937,2.43,120
+6,regression_plus_cascade,regression,-0.464,-0.523,-0.403,120

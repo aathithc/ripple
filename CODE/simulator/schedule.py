@@ -129,7 +129,7 @@ def build_day(day: str, con=None) -> dict:
         "p": np.round(pr.p.to_numpy(), 4).tolist(),
         "b": np.round(pr.beta.to_numpy(), 4).tolist(),
         "r": np.round(pr.rec.to_numpy(), 2).tolist(),
-        "c": legs.carrier.map(cidx).tolist(), "f": legs.flight.astype(int).tolist(),
+        "c": legs.carrier.map(cidx).tolist(), "f": legs.flight.fillna(0).astype(int).tolist(),  # 1 raw F9 record lacks a number
         "t": legs["tail"].tolist(),
         "dd": legs.dep_delay.round().astype(int).tolist(),
         "ad": legs.arr_delay.round().astype(int).tolist(),
