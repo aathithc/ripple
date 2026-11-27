@@ -52,3 +52,8 @@ Every experiment script must write its tables (CSV) and figures (PNG/SVG) to COD
 - Commit after each working step. Keep scripts runnable from the repo root.
 - Report data-quality numbers (flights dropped for missing/reused tail numbers, cancellations, diversions);
   they go into the final report.
+
+## Status and decisions (Nov 2026)
+All steps run end to end with `python CODE/run_all.py` (~3 min after the download). Every design decision,
+the alternatives considered and the evidence/numbers are in DOC/design_notes.md — read it before changing a
+method, and update it when you do.

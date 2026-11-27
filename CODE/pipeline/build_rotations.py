@@ -160,6 +160,7 @@ def validate(con) -> None:
            avg(coalesce(out_late_aircraft, 0)) AS mean_late_aircraft_delay,
            avg(CASE WHEN out_dep_delay >= 15 THEN 1 ELSE 0 END) AS share_next_late15
     FROM pairs GROUP BY 1 ORDER BY lo""").df().drop(columns="lo")
+    df = df.round(4)
     df.to_csv(RESULTS / "carry_validation.csv", index=False)
     corr = con.execute("""SELECT corr(carry, out_late_aircraft), count(*)
         FROM pairs WHERE out_late_aircraft IS NOT NULL""").fetchone()

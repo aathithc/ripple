@@ -1,3 +1,3 @@
 engine,count,mean,50%,95%,99%,max,share_under_1s,machine
-javascript (node),2000.0,0.043,0.011,0.144,0.548,2.129,1.0,arm64 Darwin 10 cores
-python,2000.0,0.765,0.701,1.139,1.761,3.646,1.0,arm64 Darwin 10 cores
+javascript (node),2000.0,0.05,0.012,0.152,0.663,6.72,1.0,arm64 Darwin 10 cores
+python,2000.0,0.738,0.671,1.1,1.812,3.501,1.0,arm64 Darwin 10 cores

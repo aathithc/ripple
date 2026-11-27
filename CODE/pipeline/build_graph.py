@@ -147,7 +147,7 @@ def main() -> None:
 
     airports = pd.read_csv(AIRPORTS)
     used = set(edges.a) | set(edges.b)
-    airports = airports[airports.code.isin(used)].reset_index(drop=True)
+    airports = airports[airports.code.isin(used)].sort_values("code").reset_index(drop=True)
 
     APP_DATA.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -170,14 +170,14 @@ def main() -> None:
             summary.append({"season": s, "weight": col, "flight_weighted_mean": round(wmean, 4),
                             "p10": round(q[0.1], 4), "median": round(q[0.5], 4), "p90": round(q[0.9], 4)})
     pd.DataFrame(summary).to_csv(RESULTS / "edge_weight_summary.csv", index=False)
-    (edges[edges.n_pairs >= 50].sort_values("w60", ascending=False).head(30)
-     .to_csv(RESULTS / "top_edges.csv", index=False))
+    (edges[edges.n_pairs >= 50].round(4).sort_values(["w60", "a", "b", "h"], ascending=[False, True, True, True])
+     .head(30).to_csv(RESULTS / "top_edges.csv", index=False))
 
     with open(APP_DATA / "airports.json", "w") as f:
         json.dump([{"code": r.code, "name": r.name, "city": r.city,
                     "lat": round(r.lat, 4), "lon": round(r.lon, 4)} for r in airports.itertuples()], f)
     with open(APP_DATA / "routes.json", "w") as f:
-        json.dump([{"a": a, "b": b, "s": v} for (a, b), v in routes.items()], f, separators=(",", ":"))
+        json.dump([{"a": a, "b": b, "s": v} for (a, b), v in sorted(routes.items())], f, separators=(",", ":"))
     print(pd.DataFrame(summary).to_string(index=False))
     print(f"total {time.time() - t0:.1f} s")
 
