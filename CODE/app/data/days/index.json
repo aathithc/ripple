@@ -16,5 +16,39 @@
    "season": "winter",
    "date": "2023-12-06"
   }
+ ],
+ "replay": [
+  {
+   "date": "2024-07-19",
+   "meanDepDelay": 71.8
+  },
+  {
+   "date": "2024-01-15",
+   "meanDepDelay": 48.8
+  },
+  {
+   "date": "2024-07-22",
+   "meanDepDelay": 42.0
+  },
+  {
+   "date": "2024-01-09",
+   "meanDepDelay": 39.1
+  },
+  {
+   "date": "2024-12-29",
+   "meanDepDelay": 34.8
+  },
+  {
+   "date": "2024-08-04",
+   "meanDepDelay": 33.4
+  },
+  {
+   "date": "2024-05-09",
+   "meanDepDelay": 29.1
+  },
+  {
+   "date": "2024-05-28",
+   "meanDepDelay": 29.1
+  }
  ]
 }
