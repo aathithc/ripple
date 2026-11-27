@@ -14,9 +14,9 @@ next departure from B. Learned weights per edge (TRAIN months only):
   beta  pass-through fraction: sum(min(obs, carry)) / sum(carry) - the share
         of the buffer model's predicted carry that actually showed up.
   cont  share of A->B flights whose aircraft flies another leg that day.
-  w60   expected minutes of a 60-minute departure delay on this edge that
-        reach B's next departure (uses the real buffers): a single number for
-        drawing and ranking.
+  w60   expected share of an EXTRA 60-minute departure delay on this edge
+        that reaches B's next departure (uses the real buffers, negative
+        buffers treated as 0 slack): a single number for drawing and ranking.
 
 Sparse edges are shrunk toward parents (edge -> (B, season) -> season) with a
 pseudo-count of K = 20 observations (empirical Bayes).
@@ -107,7 +107,7 @@ def build_edges(con, pairs: str, legs: str, start: str, end: str) -> pd.DataFram
     -- minutes of a 60-min departure delay, times the continuation share.
     CREATE OR REPLACE TEMP TABLE w AS
     SELECT e.a, e.b, e.h, e.s,
-           avg(e.p * e.beta * greatest(0, 60 + e.rec - P.buffer)) AS m60
+           avg(e.p * e.beta * greatest(0, 60 + e.rec - greatest(0, P.buffer))) AS m60
     FROM edges e JOIN P ON P.prev_origin = e.a AND P.airport = e.b
                        AND P.in_dep_hour = e.h AND P.season = e.s
     GROUP BY ALL;

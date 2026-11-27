@@ -1,0 +1,20 @@
+{
+ "whatif": [
+  {
+   "season": "fall",
+   "date": "2023-10-25"
+  },
+  {
+   "season": "spring",
+   "date": "2023-03-02"
+  },
+  {
+   "season": "summer",
+   "date": "2023-07-11"
+  },
+  {
+   "season": "winter",
+   "date": "2023-12-06"
+  }
+ ]
+}
