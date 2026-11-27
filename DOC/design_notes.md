@@ -201,8 +201,23 @@ trace (one very late flight at a small airport set its whole local level). The f
 
 ## 7b. Replay (`CODE/experiments/replay.py`)
 **Days:** the 8 worst distinct days of 2024 by system-wide mean departure delay, skipping days
-adjacent to one already picked: 07-19, 01-15, 07-22, 01-09, 12-29, 08-04, 05-09, 05-28. Causes
-are deliberately not labelled in code; check news sources before naming any in the report.
+adjacent to one already picked. Causes come from news reports and are kept out of the code.
+The data columns come from `replay_day_context.csv` and agree with each reported cause.
+
+| day | reported cause (source) | in our data: cancelled; worst airports (mean dep. delay) |
+|---|---|---|
+| 07-19 | CrowdStrike software update crashed airline Windows systems; ground stops at United, American, Delta, Allegiant ([TechCrunch](https://techcrunch.com/2024/07/19/crowdstrike-outage-how-your-plane-train-and-automobile-travel-may-be-affected), [CS Monitor](https://www.csmonitor.com/World/2024/0719/Technology-outage-disruption-worldwide)) | 16.5% (DL 1,325); ATL 149, EWR 141, IAD 136 |
+| 07-22 | Delta still recovering from the CrowdStrike outage, its 4th day of heavy cancellations ([NPR](https://www.npr.org/2024/07/22/nx-s1-5048858/delta-canceles-hundreds-of-flights-recovering-after-crowdstrike-failures), [Travel Weekly](https://www.travelweekly.com/Travel-News/Airline-News/Delta-has-not-recovered-Crowdstrike-tech-outage)) | 8.2% (DL 1,209); ATL 89, MIA 87 |
+| 01-15 | Mid-January winter storm and arctic cold, Rockies to Northeast (~3,000 cancellations) ([The Points Guy](https://thepointsguy.com/news/monday-flight-cancellations), [TravelPulse](https://www.travelpulse.com/news/impacting-travel/winter-weather-disrupting-travel-across-us)) | 15.9% (WN 824); IAH 129, ORD 101, DFW 100 |
+| 01-09 | Severe storms, high winds and tornadoes across the South and East Coast; the 737 MAX 9 grounding in the background ([CNN Japan](https://www.cnn.co.jp/usa/35213705.html), [NBC](https://www.nbcsandiego.com/news/business/money-report/flight-cancellations-pile-up-as-winter-storm-737-max-9-grounding-disrupt-travel/3403416/?amp=1)) | 7.6%; CLT 80, ATL 78, MCO 72 |
+| 12-29 | Holiday-weekend storms: tornadoes in TX/LA/MS, snow and wind on the West Coast ([VOA/Reuters](https://www.voanews.com/a/storms-delay-cancel-thousands-of-flights-across-us-/7917383.html)) | 1.6%; DAL 89, CVG 72, MCO 70 |
+| 08-04 | Tropical Storm Debby approaching Florida ([Fox 13](https://www.fox13news.com/news/travel-impacted-debby-deadly-storm-forces-thousands-flight-cancellations-delays), [CBS Miami](https://cbsnews.com/miami/news/hurricane-debby-causing-flight-delays-cancelations-at-south-florida-airports)) | 10.8% (AA 708); TPA 81, RDU 75, EWR 74 |
+| 05-09 | Thunderstorms with an FAA ground stop for flights into Atlanta ([AJC](https://ajc.com/news/ground-stop-issued-at-airport-amid-storms/HUHZXHYQIVAKRP3ZFGYMH5GLAI/)) | 1.3%; ATL 99, DFW 65 |
+| 05-28 | Severe storms in North Texas, gusts of 77–80 mph at DFW/DAL ([Dallas Morning News](https://dallasnews.com/business/airlines/2024/05/28/severe-thunderstorms-call-off-some-flights-at-dfw-international-airport-dallas-love-field)) | 5.4% (AA 493); DFW 146, IAH 112, HOU 91 |
+
+Reported national flight counts differ between outlets (snapshots at different times), so the
+report cites causes only, not those counts. 05-09 is the day with the weakest replay recall (0.36):
+a ground stop at one hub (ATL) that our 11:00 ET snapshot only partly reflects.
 
 **Setup:** the model knows everything before 11:00 ET and predicts the rest of the day. An
 airport is late if its mean departure delay after 11:00 is ≥15 min (airports with ≥10 such

@@ -30,6 +30,7 @@ EXPERIMENTS = [
     ["CODE/experiments/mtt_comparison.py"],
     ["CODE/experiments/accuracy.py"],
     ["CODE/experiments/replay.py"],       # needs accuracy.py (model selection); also writes app replay data
+    ["CODE/experiments/replay_context.py"],
     ["CODE/experiments/scalability.py"],
     ["CODE/simulator/test_parity.py"],    # needs Node.js
 ]
