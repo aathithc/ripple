@@ -216,8 +216,8 @@ The data columns come from `replay_day_context.csv` and agree with each reported
 | 05-28 | Severe storms in North Texas, gusts of 77–80 mph at DFW/DAL ([Dallas Morning News](https://dallasnews.com/business/airlines/2024/05/28/severe-thunderstorms-call-off-some-flights-at-dfw-international-airport-dallas-love-field)) | 5.4% (AA 493); DFW 146, IAH 112, HOU 91 |
 
 Reported national flight counts differ between outlets (snapshots at different times), so the
-report cites causes only, not those counts. 05-09 is the day with the weakest replay recall (0.36):
-a ground stop at one hub (ATL) that our 11:00 ET snapshot only partly reflects.
+report cites causes only, not those counts. 05-09 is the day with the weakest replay recall (0.36).
+We have not analyzed why.
 
 **Setup:** the model knows everything before 11:00 ET and predicts the rest of the day. An
 airport is late if its mean departure delay after 11:00 is ≥15 min (airports with ≥10 such
