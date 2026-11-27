@@ -19,9 +19,16 @@ consecutive pair two legs of the same tail on the same FlightDate, adjacent
                  when ordered by scheduled departure in UTC.
 broken chain     pair where next.Origin != previous.Dest (a leg is missing).
 overlap          pair at the same airport where next scheduled departure is
-                 before previous scheduled arrival (impossible for one plane:
-                 reused tail or bad schedule data).
+                 before previous scheduled arrival. Checked on Jan-Mar 2023:
+                 ~98% of these are consistent in ACTUAL times (plane landed
+                 before the next flight left) and the next flight was already
+                 very late: they are aircraft swaps (airline gave an already
+                 delayed flight a different plane), not reused tails. Split into
+                 swap_pairs (actual times consistent) and
+                 impossible_pairs (inconsistent even in actual times: suspected
+                 reused tail / bad record).
 usable pair      same airport and non-negative scheduled gap; these feed step 2.
+                 Swap pairs are excluded there: the delay ran the other way.
 """
 from pathlib import Path
 
@@ -54,9 +61,13 @@ WHERE Cancelled = 0 AND Diverted = 0 AND NOT missing_tail AND NOT no_tz
 
 CREATE OR REPLACE TEMP TABLE pairs AS
 SELECT month, Origin <> prev_dest AS broken,
-       Origin = prev_dest AND sched_dep_utc < prev_arr AS overlap
-FROM (SELECT month, Origin, sched_dep_utc,
-             lag(Dest) OVER w AS prev_dest, lag(sched_arr_utc) OVER w AS prev_arr
+       Origin = prev_dest AND sched_dep_utc < prev_arr AS overlap,
+       Origin = prev_dest AND sched_dep_utc < prev_arr
+         AND sched_dep_utc + to_minutes(coalesce(DepDelay, 0)::INTEGER)
+             < prev_arr + to_minutes(coalesce(prev_arr_delay, 0)::INTEGER) AS impossible
+FROM (SELECT month, Origin, sched_dep_utc, DepDelay,
+             lag(Dest) OVER w AS prev_dest, lag(sched_arr_utc) OVER w AS prev_arr,
+             lag(ArrDelay) OVER w AS prev_arr_delay
       FROM ops
       WINDOW w AS (PARTITION BY Tail_Number, FlightDate
                    ORDER BY sched_dep_utc, CRSDepTime))
@@ -88,6 +99,8 @@ def counts(con, where: str = "TRUE", group: str = "") -> "duckdb.DuckDBPyRelatio
          p AS (SELECT {sel} count(*) AS consecutive_pairs,
                  count(*) FILTER (broken) AS broken_chain_pairs,
                  count(*) FILTER (overlap) AS overlap_pairs,
+                 count(*) FILTER (overlap AND NOT impossible) AS swap_pairs,
+                 count(*) FILTER (impossible) AS impossible_pairs,
                  count(*) FILTER (NOT broken AND NOT overlap) AS usable_pairs
                FROM pairs {by})
     SELECT * FROM l JOIN o {j} JOIN t {j} JOIN p {j}
@@ -106,6 +119,7 @@ def main() -> None:
             "operated_legs": "total_flights",
             "multi_carrier_tail_days": "tail_days",
             "broken_chain_pairs": "consecutive_pairs", "overlap_pairs": "consecutive_pairs",
+            "swap_pairs": "consecutive_pairs", "impossible_pairs": "consecutive_pairs",
             "usable_pairs": "consecutive_pairs"}
     vals = dict(zip(overall.metric, overall.value))
     overall["pct_of"] = overall.metric.map(base)

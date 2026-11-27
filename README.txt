@@ -15,7 +15,7 @@ of flights that carried a delay.
 
 INSTALLATION
 ------------
-Requirements: Python 3.10+, about 10 GB of free disk space, a modern browser.
+Requirements: Python 3.10+ (tested with 3.11), about 1.5 GB of free disk space, a modern browser.
 
     python -m venv .venv
     source .venv/bin/activate        (Windows: .venv\Scripts\activate)
@@ -26,9 +26,17 @@ https://www.transtats.bts.gov/Tables.asp?QO_VQ=EFD
 
     python CODE/data/download_bts.py --start 2023-01 --end 2024-12
     python CODE/data/build_parquet.py
+    python CODE/data/download_airports.py
+    python CODE/data/data_quality.py
 
-This downloads one zip per month to data/raw/ and writes cleaned Parquet files
-to data/parquet/. The data is not included in this package.
+Run all commands from the repository root. download_bts.py fetches one zip per
+month (24 zips, ~670 MB, ~35 min; the BTS server is slow) to data/raw/.
+build_parquet.py writes typed 21-column Parquet files to data/parquet/
+(~150 MB, under a minute); data/raw/ can be deleted afterwards.
+download_airports.py writes airport coordinates and time zones to
+data/ref/airports.csv (OpenFlights, with OurAirports filling 3 newer airports).
+data_quality.py writes data-quality counts to CODE/experiments/results/.
+The data is not included in this package.
 
 EXECUTION
 ---------

@@ -1,0 +1,15 @@
+metric,value,pct_of,pct
+total_flights,13926960,,
+cancelled,184258,total_flights,1.323
+diverted,34051,total_flights,0.244
+missing_tail,35638,total_flights,0.256
+no_airport_tz,0,total_flights,0.0
+operated_legs,13708651,total_flights,98.432
+tail_days,3393029,,
+multi_carrier_tail_days,0,tail_days,0.0
+consecutive_pairs,10326669,,
+broken_chain_pairs,109847,consecutive_pairs,1.064
+overlap_pairs,121487,consecutive_pairs,1.176
+swap_pairs,118839,consecutive_pairs,1.151
+impossible_pairs,2648,consecutive_pairs,0.026
+usable_pairs,10095335,consecutive_pairs,97.76
