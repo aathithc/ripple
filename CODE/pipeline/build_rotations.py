@@ -146,9 +146,8 @@ def build(con, start: str, end: str, out_dir: Path, mtt_range=TRAIN, quiet=False
 
 def validate(con) -> None:
     """How well does the buffer model's 'carry' match what really happened?"""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from plotstyle import plt
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     df = con.execute("""
@@ -181,10 +180,8 @@ def validate(con) -> None:
     ax.set_xlabel("carry bin (minutes the buffer could not absorb)")
     ax.set_ylabel("mean minutes")
     ax.set_title("Turnaround buffer model vs. observed delay, 2023-2024")
-    ax.legend(frameon=False)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(RESULTS / "carry_validation.png", dpi=150)
+    ax.legend()
+    fig.savefig(RESULTS / "carry_validation.png")
 
 
 def main() -> None:
