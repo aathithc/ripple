@@ -8,8 +8,8 @@ operated_legs,13708651,total_flights,98.432
 tail_days,3393029,,
 multi_carrier_tail_days,0,tail_days,0.0
 consecutive_pairs,10326669,,
-broken_chain_pairs,109847,consecutive_pairs,1.064
-overlap_pairs,121487,consecutive_pairs,1.176
-swap_pairs,118839,consecutive_pairs,1.151
-impossible_pairs,2648,consecutive_pairs,0.026
-usable_pairs,10095335,consecutive_pairs,97.76
+broken_chain_pairs,109652,consecutive_pairs,1.062
+overlap_pairs,121577,consecutive_pairs,1.177
+swap_pairs,118935,consecutive_pairs,1.152
+impossible_pairs,2642,consecutive_pairs,0.026
+usable_pairs,10095440,consecutive_pairs,97.761

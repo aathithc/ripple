@@ -76,7 +76,7 @@ def build(con, start: str, end: str, out_dir: Path, mtt_range=TRAIN, quiet=False
            LateAircraftDelay AS late_aircraft_delay,
            Distance AS distance,
            row_number() OVER (PARTITION BY Tail_Number, FlightDate
-                              ORDER BY sched_dep_utc, CRSDepTime) AS leg_idx
+                              ORDER BY sched_dep_utc, CRSDepTime, CRSElapsedTime, Flight_Number_Reporting_Airline, Origin) AS leg_idx
     FROM f
     """)
     con.execute(f"""

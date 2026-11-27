@@ -70,7 +70,7 @@ FROM (SELECT month, Origin, sched_dep_utc, DepDelay,
              lag(ArrDelay) OVER w AS prev_arr_delay
       FROM ops
       WINDOW w AS (PARTITION BY Tail_Number, FlightDate
-                   ORDER BY sched_dep_utc, CRSDepTime))
+                   ORDER BY sched_dep_utc, CRSDepTime, CRSElapsedTime, Flight_Number_Reporting_Airline, Origin))
 WHERE prev_dest IS NOT NULL;
 
 CREATE OR REPLACE TEMP TABLE tailday AS
