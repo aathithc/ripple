@@ -97,7 +97,8 @@ total.
 
 **Score** = expected downstream delay-minutes. The shocked flights' own minutes are excluded,
 so the score measures spread only.
-- **Total score:** ATL, DEN, DFW and ORD are in the top 5 in every season. The highest single
+- **Total score:** ATL, DEN and ORD are in the top 5 in every season; DFW is in the top 3 in three of four
+  seasons (7th in spring). The highest single
   hourly score is DFW at 08:00 in spring (5,440 downstream delay-minutes from 80 shocked
   departures).
 - **Per delayed departure** (size-free, airports with ≥50 departures/day): BUR and DAL are in
