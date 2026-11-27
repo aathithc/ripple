@@ -34,7 +34,6 @@ Propagation weights are precomputed offline so each scenario runs in < 1 s in th
   Fleurquin et al. 2013.
 - Ground-truth replay: on 5–10 historical disruption days, precision/recall of which airports the cascade marks late.
 - Scalability: graph build time vs. number of flights; simulator response time per scenario (target < 1 s).
-- (Dropped by team decision, Nov 2026: no user study. That time goes into deeper accuracy and replay experiments.)
 Every experiment script must write its tables (CSV) and figures (PNG/SVG) to CODE/experiments/results/.
 
 ## Repo layout (mirrors the required team253final.zip)
