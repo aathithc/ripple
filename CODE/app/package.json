@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Ripple static D3 app. No build step; serve this folder with python -m http.server. This file only tells Node (used by the tests) that js/*.js are ES modules."
+}
