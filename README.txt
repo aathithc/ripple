@@ -91,4 +91,4 @@ B. Full pipeline from scratch (download ~35 min - the BTS server is slow -
 
 DEMO VIDEO
 ----------
-[Optional: unlisted YouTube URL of a 1-minute install-and-run demo.]
+Not included (optional).
