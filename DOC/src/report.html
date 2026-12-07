@@ -4,33 +4,33 @@
 <meta charset="utf-8">
 <title>Ripple: Visualizing and Simulating Delay Contagion in the U.S. Air Network</title>
 <style>
-  @page { size: letter; margin: 0.6in 0.6in 0.65in; }
-  html { font-family: "Times New Roman", Times, serif; font-size: 10pt; color: #111; }
+  @page { size: letter; margin: 1in; }
+  html { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; }
   body { margin: 0; }
   h1 { font-size: 16pt; text-align: center; margin: 0 0 4pt; line-height: 1.2; }
-  .authors { text-align: center; font-size: 10.5pt; margin-bottom: 2pt; }
-  .affil { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  .authors { text-align: center; font-size: 11pt; margin-bottom: 2pt; }
+  .affil { text-align: center; font-size: 11pt; color: #444; margin-bottom: 10pt; }
   .cols { column-count: 2; column-gap: 0.28in; text-align: justify; hyphens: auto; }
-  h2 { font-size: 11pt; margin: 9pt 0 3pt; break-after: avoid; }
-  h3 { font-size: 10pt; margin: 6pt 0 2pt; font-style: italic; break-after: avoid; }
+  h2 { font-size: 12pt; margin: 9pt 0 3pt; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 6pt 0 2pt; font-style: italic; break-after: avoid; }
   p { margin: 0 0 5pt; line-height: 1.28; }
   ul, ol { margin: 0 0 5pt 0; padding-left: 14pt; line-height: 1.28; }
   li { margin-bottom: 1.5pt; }
   figure { margin: 4pt 0 8pt; break-inside: avoid; }
   figure img { width: 100%; display: block; }
   figure.wide { column-span: all; }
-  figcaption { font-size: 8.5pt; line-height: 1.25; margin-top: 3pt; text-align: left; }
-  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 3pt 0 2pt; break-inside: avoid; }
+  figcaption { font-size: 10pt; line-height: 1.25; margin-top: 3pt; text-align: left; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 3pt 0 2pt; break-inside: avoid; }
   th, td { border-bottom: 0.5pt solid #bbb; padding: 1.6pt 3pt; text-align: right; }
   th:first-child, td:first-child { text-align: left; }
   thead th { border-bottom: 0.9pt solid #333; font-weight: bold; }
-  .tcap { font-size: 8.5pt; margin: 6pt 0 1pt; break-after: avoid; }
+  .tcap { font-size: 10pt; margin: 6pt 0 1pt; break-after: avoid; }
   .eq { text-align: center; margin: 3pt 0 5pt; font-style: italic; }
   .refs { font-size: 8.5pt; }
   .refs li { margin-bottom: 2pt; }
   b.k { font-weight: bold; }
   svg text { font-family: Helvetica, Arial, sans-serif; }
-  code { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 10pt; }
 </style>
 </head>
 <body>
@@ -40,21 +40,19 @@
 
 <div class="cols">
 
-<h2>1 Introduction</h2>
+<h2>1. Introduction</h2>
 <p>A late aircraft does not stay late in one place: it carries its delay into every flight it operates for the rest
 of the day, and the delay travels across the network to airports that had no weather or congestion of their own.
-Airline operations staff, airport planners and travelers all care about the same question: <i>if this airport is
-late now, where does the delay go, how far, and when?</i> Public dashboards report delays airport by airport, and
-published propagation models are either aggregate statistics or simulations that are too slow and too opaque to
-explore interactively.</p>
+Airline operations staff, airport planners and travelers all ask: <i>if this airport is late now, where does the
+delay go, how far, and when?</i> Public dashboards report delays airport by airport; published propagation models
+are aggregate or too slow and opaque to explore interactively.</p>
 <p>We built <b>Ripple</b>, which (i) learns how delay passes between airports from 13.9 million U.S. flights
 (2023–2024) by rebuilding every aircraft's daily rotation from tail numbers, (ii) simulates delay cascades
 in which edges pass delay <i>minutes</i> constrained by the real schedule and turnaround buffers, and (iii) lets a
 user run "what-if" scenarios on an interactive, edge-bundled map, replay real disruption days beside the model's
-prediction, and trace the chain of flights that carried a delay to any airport. Every scenario runs in the browser
-in milliseconds.</p>
+prediction, and trace the chain of flights that carried a delay to any airport.</p>
 
-<h2>2 Problem Definition</h2>
+<h2>2. Problem Definition</h2>
 <p>Let <i>F</i> be the set of operated flights, each with origin, destination, scheduled and actual times, and an
 aircraft tail number. For each aircraft-day we form consecutive leg pairs (inbound <i>j</i> &rarr; next departure
 <i>i</i> at the same airport). We want to:</p>
@@ -70,43 +68,34 @@ its expected delay-minutes, the probability of being late, and the chain of flig
 real disruption days, on held-out data.</li>
 </ol>
 
-<h2>3 Literature Survey</h2>
-<p>Propagation is studied with offline analyst models and prediction with black-box models; neither lets a person
-explore "what if" questions visually.</p>
+<h2>3. Literature Survey</h2>
 <p><b>Measuring propagation.</b> AhmadBeygi et al. [1] follow each aircraft through its daily schedule
-("propagation trees") and show that thin buffers between legs let one late flight delay many later ones. We reuse
-this core idea, rebuilding rotations from BTS tail numbers for every reporting airline; their analysis covers a few
-airlines and has no interactive output. Kafle and Zou [4] separate each flight's delay into initial and propagated
-parts with an analytical-econometric model; it is estimated offline and ignores spatial spread. We instead validate
-our propagated delay against the airlines' own reported <code>LateAircraftDelay</code>. Wu and Law [5] model
+and show that thin buffers let one late flight delay many later ones. We reuse this idea for every reporting
+airline; they cover a few airlines and give no interactive output. Kafle and Zou [4] separate each flight's delay into initial and propagated
+parts; the model is offline and ignores spatial spread. We instead validate propagated delay against airline-reported
+<code>LateAircraftDelay</code>. Wu and Law [5] model
 aircraft, crew and passenger connections with a Bayesian network and find that propagation varies strongly between
-flights, which motivates our edge-specific weights; their model is fit to one airline and too slow to rerun
-interactively.</p>
+flights, motivating our edge-specific weights; it is fit to one airline and too slow for interaction.</p>
 <p><b>Network-level spread.</b> Pyrgiotis et al. [2] couple a queuing model of 34 U.S. airports with a propagation
-model and show that hub congestion spreads system-wide, supporting an airport-level network; it relies on queuing
-assumptions and simulated schedules rather than observed flights. Fleurquin et al. [3] simulate delay spread over
-the U.S. network with rotations, crew and passenger links and find outbreak-like congested clusters. It is the
-closest work to ours and our main simulation baseline (Sec. 5.3), but it is calibrated on a short window and has no
-user-facing tool.</p>
+model, showing hub congestion spreads system-wide; it relies on queuing assumptions, not observed flights. Fleurquin et al. [3] simulate delay spread over
+the U.S. network with rotations, crew and passenger links. It is the closest work and our main simulation
+baseline (Sec. 5.3), but is calibrated on a short window and has no user-facing tool.</p>
 <p><b>Delay prediction.</b> Rebollo and Balakrishnan [6] show that network-wide delay states improve prediction;
-we use a regression in their style as a baseline, though it outputs values without the paths delay took. Belcastro
-et al. [7] scale delay prediction over BTS and weather data with distributed mining, which guided our columnar data
-pipeline; it predicts single flights and ignores network effects. Sun et al. [8] and Zhu et al. [9] predict airport
-delays with spatio-temporal graph neural networks, [9] adding a self-corrective causal-inference module. We borrow
-their evaluation setup (error at several look-ahead times), but both are black boxes that cannot answer user-posed
+we use a regression in their style as a baseline, though it does not show the paths delay took. Belcastro et al. [7]
+scale prediction over BTS and weather data, guiding our columnar pipeline; they predict single flights and ignore
+network effects. Sun et al. [8] and Zhu et al. [9] predict airport
+delays with spatio-temporal graph neural networks, [9] adding a self-corrective causal-inference module. We borrow their evaluation setup (error at several horizons); both are black boxes that cannot answer user-posed
 scenarios.</p>
 <p><b>Cascades and visualization.</b> Kempe et al. [10] formalize the independent cascade (IC) model, where each
-newly active node gets one chance to activate each neighbor with some probability. IC is binary and untimed; flight
-delay is neither, so we keep per-edge independent activation but pass delay minutes, attenuated by the scheduled
-buffer, only along time-feasible aircraft connections. Holten and van Wijk [11] reduce clutter from thousands of
-U.S. airline routes with force-directed edge bundling, which we use for our map; it is static and does not encode
-time. TaxiVis [12] supports interactive queries over hundreds of millions of taxi trips, and imMens [13] keeps
-brushing interactive at scale with precomputed data tiles; both informed our choice to precompute weights and
-schedules offline, but neither simulates hypothetical events. The app is built with D3 [14].</p>
+newly active node gets one chance to activate each neighbor. IC is binary and untimed; flight delay is neither, so
+we keep independent activation but pass delay minutes, attenuated by buffers, along time-feasible connections. Holten and van Wijk [11] reduce clutter from thousands of
+U.S. routes with force-directed edge bundling, used for our map; it is static. TaxiVis [12] queries hundreds of
+millions of taxi trips interactively and imMens [13] precomputes data tiles for interactive brushing; both informed
+our offline precomputation, but neither simulates hypothetical events. The app is built with D3 [14].</p>
 <p><b>Gap.</b> No prior work combines an observed, data-driven propagation model learned from tail numbers with an
 interactive what-if simulator that explains each cascade flight by flight.</p>
 
-<h2>4 Proposed Method</h2>
+<h2>4. Proposed method</h2>
 <h3>4.1 Intuition: why it should be better</h3>
 <ul>
 <li><b>Data-driven buffers.</b> Rather than assuming a fixed slack, we measure every scheduled turnaround in the
@@ -143,26 +132,23 @@ milliseconds, enabling direct manipulation rather than batch simulation.</li>
     <path d="M750,55L791,27"/><path d="M750,60H791"/><path d="M750,65L791,122"/>
   </g>
 </svg>
-<figcaption><b>Figure 1.</b> Ripple pipeline. Everything left of the app runs offline in Python (pandas, DuckDB,
-NetworkX); the cascade is also ported to JavaScript and runs live in the browser.</figcaption>
+<figcaption><b>Figure 1.</b> Ripple pipeline: offline in Python (pandas, DuckDB, NetworkX); the cascade also runs
+in the browser (JavaScript).</figcaption>
 </figure>
 
 <h3>4.2 Data and aircraft rotations</h3>
 <p>We ingest the BTS Reporting Carrier On-Time Performance tables [15] for Jan 2023–Dec 2024 (13,926,960 flights)
-into typed Parquet files queried with DuckDB. Local clock times are converted to UTC with each airport's time zone
-(OpenFlights [16], with OurAirports [17] filling three newer airports); scheduled departure plus scheduled elapsed
-time reproduces the scheduled local arrival for all but 0.008% of flights. Following the propagation-tree idea of
+into typed Parquet files queried with DuckDB. Local times are converted to UTC with airport time zones
+(OpenFlights [16], OurAirports [17]); this reproduces scheduled arrivals for all but 0.008% of flights. Following the propagation-tree idea of
 [1], we keep operated flights (98.43%), order each tail's legs by scheduled UTC departure, and pair consecutive legs. Pairs whose next leg starts at a
 different airport (1.06%) are <i>broken chains</i>. Pairs whose next departure is scheduled before the inbound
-arrival (1.18%) turn out to be <i>aircraft swaps</i>: 97.8% of them are consistent in actual times, i.e. the
-airline gave an already-late flight a different plane, so delay did not flow along them. Both are excluded, leaving
+arrival (1.18%) are <i>aircraft swaps</i> (97.8% consistent in actual times): delay did not flow along them. Both are excluded, leaving
 10.1M usable pairs (97.76%).</p>
 <p>For each pair, with MTT the minimum turn time,</p>
 <p class="eq">buffer = scheduled gap &minus; MTT, &nbsp;&nbsp; carry = max(0, inbound arrival delay &minus; buffer).</p>
 <p>MTT is the 5th percentile of actual turn times per (airline, airport) on 2023 data (airline-wide fallback below
-100 pairs; median 36 min). An alternative estimator using only "pressured" turns had the same correlation with
-airline-reported delay causes but larger error against actual next-departure delay (19.4 vs. 16.8 min MAE on
-2024), so we kept the simpler one.</p>
+100 pairs; median 36 min). A "pressured-turns" estimator had larger error (19.4 vs. 16.8 min MAE on 2024), so we kept the simpler
+one.</p>
 
 <h3>4.3 Learned propagation graph</h3>
 <p>An edge <i>e</i> = (A&rarr;B, local departure hour <i>h</i> at A, season <i>s</i>) represents delay leaving A on an
@@ -172,7 +158,7 @@ activation probability <i>p</i> = P(next departure &ge;15 min late | carry &ge;1
 &beta; = &Sigma;min(observed, carry) / &Sigma;carry, and <i>w60</i>, the expected share of an extra 60-min delay
 that reaches B's next departure. Sparse edges are shrunk toward their (B, season) and season parents with a
 pseudo-count of 20 (empirical Bayes). The result has 172,267 hourly edges, ~6,000 routes per season and 350
-airports, stored as NetworkX graphs and compact JSON for the browser.</p>
+airports, stored as NetworkX graphs and JSON.</p>
 
 <h3>4.4 Time-aware minute cascade</h3>
 <p>This extends the independent cascade model [10] so that edges pass delay minutes. We run the cascade on a real day's schedule: for what-if scenarios, a representative 2023 Tuesday–Thursday per
@@ -180,9 +166,8 @@ season (median flight count); for replays, the actual day. Seeds are all departu
 scheduled in [<i>t</i>, <i>t</i>+<i>W</i>), delayed by <i>D</i>. A flight with departure delay <i>x</i> arrives
 late by <i>y</i> = max(0, <i>x</i>+<i>rec</i>); at its destination,</p>
 <p class="eq">next delay = &beta;&middot;max(0, <i>y</i> &minus; max(0, buffer)) with probability <i>p</i>, else 0,</p>
-<p>and the walk continues along the rotation until less than one minute is passed. A negative buffer (schedule
-tighter than MTT, ~6% of connections) is treated as zero slack so that the schedule itself cannot create delay in
-a hypothetical scenario. Two hundred Monte Carlo runs give per-airport late probabilities; a deterministic
+<p>and the walk continues until less than one minute is passed. Negative buffers (~6% of connections) are treated
+as zero slack so the schedule itself cannot create delay. Two hundred Monte Carlo runs give per-airport late probabilities; a deterministic
 "mean-field" variant (pass <i>p</i>&beta;&middot;carry) is used for forecasting. The trace of a late airport is
 the rotation back from its most-delayed arrival to the seed.</p>
 
@@ -193,14 +178,12 @@ scenarios, 11 s total). We also report the score per seeded departure, which rem
 with weighted PageRank on the season graph.</p>
 
 <h3>4.6 Interactive visualization</h3>
-<p>The static D3 app (Fig. 2) has two views. <b>What-if</b>: choose a season schedule, click an airport, set delay,
-start time and window; the cascade animates on a map of force-directed bundled routes [11] as delayed flights
-depart and dots move along their routes; airports fill on a single-hue scale when their first late arrival occurs.
-A side panel lists late airports (first late time, delay-minutes, P(late)) and, for the chosen hour, the most
-contagious airports. Clicking a late airport draws and lists the exact chain of flights. <b>Replay vs.
-prediction</b> shows a 2024 disruption day as observed (top) and as predicted from 11:00 ET (bottom) on a shared
-time slider, with that day's precision/recall and, per airport, hourly actual-vs-predicted delay and the aircraft
-chain behind the prediction. Libraries and map data are bundled so the app works offline.</p>
+<p>The static D3 app (Fig. 2) has two views. <b>What-if</b>: choose a season, click an airport, set delay, start
+time and window; the cascade animates on bundled routes [11], and airports fill when their first late arrival
+occurs. A side panel lists late airports (time, delay-minutes, P(late)) and the most contagious airports for that
+hour. Clicking a late airport draws the exact chain of flights. <b>Replay vs.
+prediction</b> shows a 2024 disruption day as observed (top) and as predicted from 11:00 ET (bottom), with that day's
+precision/recall, hourly actual-vs-predicted delay and the aircraft chain behind each prediction.</p>
 
 <figure class="wide">
 <img src="figures/app_whatif.png" alt="What-if view">
@@ -209,13 +192,13 @@ the summer schedule. Orange routes are cascade flights (darker = later); 86 othe
 &ge;15 min late. The dashed black path is the traced aircraft chain that carried the delay to DEN.</figcaption>
 </figure>
 
-<h2>5 Experiments and Evaluation</h2>
+<h2>5. Evaluation</h2>
 <h3>5.1 Testbed and questions</h3>
 <p>All weights, minimum turn times, regression training and model selection use <b>2023</b>; <b>2024</b> is held
 out. We ask: (Q1) does the buffer model match what happened? (Q2) how accurate are airport-delay forecasts
 1, 3 and 6 hours ahead compared with standard baselines? (Q3) on real disruption days, which airports does
 the cascade correctly mark late? (Q4) which airports are most contagious? (Q5) does it scale and meet the
-&lt;1 s target? Every number below is produced by the scripts in <code>CODE/experiments</code>.</p>
+&lt;1 s target?</p>
 
 <h3>5.2 Q1: Does the buffer model match reality?</h3>
 <p>On the 2.18M pairs where airlines report delay causes, our <i>carry</i> correlates 0.84 with the airline's
@@ -239,8 +222,8 @@ passenger/crew connections, each departure waiting on a random fraction &alpha; 
 (d) <b>Ripple</b>: the mean-field cascade for aircraft-carried delay plus an airport "local" term (recent
 unexplained delay, shrunk toward the network level); (e) the regression of (b) with Ripple's forecasts as extra
 features. Choices for (c)–(d) were made on 24 days of 2023: add the local term rather than take the maximum,
-shrinkage k = 30, &alpha; = 0. While inspecting a 2024 replay trace we noticed that one very late flight could set a
-small airport's local level, which prompted the shrinkage; its strength was still chosen on 2023 only.</p>
+shrinkage k = 30, &alpha; = 0.
+(The need for shrinkage was noticed on a 2024 trace; its strength was chosen on 2023 only.)</p>
 <div class="tcap"><b>Table 1.</b> MAE (minutes) of airport mean departure delay, held-out 2024, all airports.</div>
 <table>
 <thead><tr><th>Model</th><th>1 h</th><th>3 h</th><th>6 h</th></tr></thead>
@@ -254,13 +237,13 @@ small airport's local level, which prompted the shrinkage; its strength was stil
 </tbody></table>
 <p><b>Findings.</b> The cascade alone does not beat the best baseline: it trails the Fleurquin-style simulation by
 0.06 and 0.11 min at 1 and 3 h and the regression by 1.08 min at 6 h (paired bootstrap over test days; all
-intervals exclude 0). With &alpha; = 0 selected, the Fleurquin-style model equals our cascade with full
-pass-through and no learned weights, so on airport <i>averages</i> the learned weights add little, as expected when
-<i>p</i> and &beta; are near 1. Adding passenger connections made 2023 forecasts worse at every &alpha; &gt; 0 we tested.
+intervals exclude 0). With &alpha; = 0 selected, the Fleurquin-style model is our cascade with full pass-through, so on airport
+<i>averages</i> the learned weights add little (<i>p</i>, &beta; are near 1); passenger connections (&alpha; &gt; 0) made
+2023 forecasts worse.
 However, the cascade <b>adds information</b>: adding its forecasts to the regression lowers MAE versus the best
 baseline by 0.86, 0.95 and 0.44 min at 1, 3 and 6 h (95% CIs [&minus;0.94, &minus;0.78], [&minus;1.09, &minus;0.83],
 [&minus;0.51, &minus;0.37]). Regression + Ripple is also the best model for the 30 busiest airports at every horizon (7.22, 8.93 and 11.35 min; Fig. 4).</p>
-<figure class="wide">
+<figure>
 <img src="../../CODE/experiments/results/accuracy_mae.png" alt="Accuracy">
 <figcaption><b>Figure 4.</b> Forecast MAE on held-out 2024 for all airports (left) and the 30 busiest (right).</figcaption>
 </figure>
@@ -270,8 +253,8 @@ baseline by 0.86, 0.95 and 0.44 min at 1, 3 and 6 h (95% CIs [&minus;0.94, &minu
 already chosen. News reports attribute them to: the CrowdStrike software outage (07-19) and Delta's slow recovery
 from it (07-22); winter storms and arctic cold (01-15); severe storms in the South and East (01-09); holiday-weekend
 storms (12-29); Tropical Storm Debby (08-04); thunderstorms with an Atlanta ground stop (05-09); and severe
-storms in North Texas (05-28) [18–24]. Our data agrees: e.g. on 07-19, 16.5% of flights were cancelled and ATL had
-the worst mean delay (149 min); on 05-28, DFW (146 min). The model sees everything before 11:00 ET and predicts
+storms in North Texas (05-28) [18–24]. On 07-19, 16.5% of flights were cancelled and ATL had the worst mean delay
+(149 min). The model sees everything before 11:00 ET and predicts
 the rest of the day; an airport is <i>late</i> if its mean departure delay afterward is &ge;15 min (airports with
 &ge;10 departures).</p>
 <div class="tcap"><b>Table 2.</b> Late-airport detection pooled over 8 days (893 actually-late airport-days).</div>
@@ -286,7 +269,7 @@ the rest of the day; an airport is <i>late</i> if its mean departure delay after
 <i>average</i> above 15 min. Combined with the local term, Ripple finds 3.5&times; as many late airports as
 persistence at similar precision. Recall exceeds 0.69 on seven of the eight days and is lowest on 05-09 (0.36), which we have
 not analyzed further (Fig. 5).</p>
-<figure class="wide">
+<figure>
 <img src="../../CODE/experiments/results/replay_pr.png" alt="Replay">
 <figcaption><b>Figure 5.</b> Precision (left) and recall (right) of late airports after 11:00 ET on each 2024
 disruption day.</figcaption>
@@ -296,7 +279,7 @@ disruption day.</figcaption>
 <p>By total downstream delay-minutes, ATL, DEN and ORD are in the top five every season and DFW is in the top three in
 three of four seasons; the highest single
 score is DFW at 08:00 in spring (5,440 delay-minutes from 80 shocked departures). Shocks between about 07:00 and
-11:00 spread most (Fig. 6), consistent with aircraft having more legs left to fly that day. <i>Per delayed departure</i>, BUR and DAL are
+11:00 spread most (Fig. 6): aircraft have more legs left to fly. <i>Per delayed departure</i>, BUR and DAL are
 in the top three every season, with HOU, OAK, LGB and MDW recurring; Southwest operated 71–96% of 2023 departures at
 these airports, where aircraft fly many short legs with tight turns. Weighted PageRank agrees with the total score
 (Spearman 0.86–0.90) but has no time-of-day dimension.</p>
@@ -307,28 +290,22 @@ these airports, where aircraft fly many short legs with tight turns. Weighted Pa
 
 <h3>5.6 Q5: Scalability</h3>
 <p>Rebuilding rotations and the graph grows roughly linearly: 0.39 s for 0.53M flights, 2.9 s for one year
-(6.7M) and 7.3 s for all 13.7M operated flights on a 10-core laptop (Fig. 7). Over 2,000 random what-if scenarios
+(6.7M) and 7.3 s for all 13.7M operated flights on a 10-core laptop. Over 2,000 random what-if scenarios
 (200 Monte Carlo runs each) the JavaScript simulator takes 0.012 ms median and 6.7 ms at most; Python takes 0.67 ms
-median. All are far below the 1 s target. In mean-field mode the Python and JavaScript simulators agree exactly.</p>
-<figure>
-<img src="../../CODE/experiments/results/scalability_build.png" alt="Scalability">
-<figcaption><b>Figure 7.</b> Graph build time vs. number of flights.</figcaption>
-</figure>
+median, far below the 1 s target. The Python and JavaScript simulators agree exactly in mean-field mode.</p>
 
-<h2>6 Conclusions and Discussion</h2>
+
+<h2>6. Conclusions and Discussion</h2>
 <p>Ripple turns 13.9M flight records into a propagation model that users can query interactively and that explains
 each delay flight by flight. Learned buffers match airline-reported delay causes (r = 0.84), the simulator runs in
 milliseconds, and on eight major 2024 disruptions Ripple identified 82% of airports that became late (vs. 23% for
 persistence) at 91% precision. As a stand-alone forecaster of airport-average delay the cascade is not better than
 strong baselines, but its forecasts measurably improve a statistical model at every horizon.</p>
 <p><b>Changes from the proposal.</b> We dropped the planned user study and spent that time on the accuracy and
-replay experiments (model selection on 2023, an ablation, a cascade-feature regression and paired bootstrap tests).
-The planned fallback to airport-level aggregation for rendering was not needed: precomputed edge bundling of
-~2,200 routes draws interactively.</p>
+replay experiments; the planned airport-aggregation fallback for rendering was not needed.</p>
 <p><b>Limitations.</b> Delay moves only through aircraft rotations; crew, passenger and congestion effects enter
 only through the local term. Cancelled and diverted flights are removed, so cascades on extreme days are
-incomplete. Learned activation probabilities are close to 1 by construction; the informative parts are buffers,
-recovery and pass-through. What-if scenarios use one representative schedule per season. <b>Future work:</b>
+incomplete. What-if scenarios use one representative schedule per season. <b>Future work:</b>
 model cancellations and aircraft swaps explicitly, add crew connections where data permit, and learn
 the local term per airport and weather type.</p>
 
